@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>九轴造型 · 盲评台</title>
+<style>
+:root{color-scheme:dark;--bg:#141820;--panel:#1f232c;--line:#353e4d;--soft:#adb7c6;--ink:#f0f2f7;--mint:#78e2cc;--orange:#ffc487}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1720px;margin:auto;padding:18px clamp(16px,3vw,54px) 42px}
+header,.row,.tabs,.votes,.step{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,.between{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:15px}header strong{font-size:21px;letter-spacing:.03em}
+small,.soft,footer{color:var(--soft);font-size:13px}.badge{color:var(--mint);font-size:12px;letter-spacing:.15em;vertical-align:3px;margin-left:15px}
+button{font:inherit;font-size:14px;line-height:1.5;background:#262d38;border:1px solid var(--line);border-radius:7px;color:#e4e9f3;padding:8px 15px;cursor:pointer;transition:background .12s}
+button:hover{background:#3b4859}button:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}button.on,button[aria-pressed=true]{background:#183c39;color:var(--mint);border-color:#4ba994}
+button:disabled{cursor:default;opacity:.45}.primary{background:var(--mint);color:#102720;font-weight:bold;border-color:transparent}.primary:hover{background:#a4eddf}
+.tabs{gap:4px;margin:16px 0 12px}.tabs button{border-color:transparent;background:transparent;color:var(--soft)}.tabs button.on,.tabs button:hover{background:var(--line);color:white}
+.choices{gap:6px}.choices button{font-size:13px;padding:6px 15px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(294px,345px);gap:16px;align-items:start}
+.art,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.canvas{display:flex;align-items:center;justify-content:center;min-height:356px}
+#art{display:block;max-width:100%;width:auto;height:auto;max-height:70vh;cursor:zoom-in}
+.caption{border-top:1px solid var(--line);padding:13px 18px;color:#cbd3df;font-size:14px}
+.card{padding:18px}.card h2{margin:3px 0 6px;font-size:18px}.card .group{margin-top:16px}
+.card .group strong{display:block;margin-bottom:6px;font-size:14px}.votes{gap:5px}.votes button{padding:7px 10px}
+textarea{color:var(--ink);display:block;width:100%;resize:vertical;min-height:68px;background:#171c24;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font:inherit;font-size:14px;margin-top:5px}
+#answer{border-left:3px solid var(--mint);margin:18px 0;background:var(--panel);padding:20px 23px;border-radius:4px 12px 12px 4px}
+#answer h2{margin:0 0 10px;font-size:20px}#answer p{margin:7px 0}#answer p b{color:#b5c3d5;margin-right:12px}#answer .decision{color:var(--mint)}
+#answer .caution{color:var(--orange)}.gap{margin-top:17px}.push{margin-left:auto}.line{border-top:1px solid var(--line);padding-top:12px}
+#mask{background:#10131aec;border:none;max-width:100vw;max-height:100vh;width:100vw;height:100vh;padding:20px;overflow:auto}#mask[open]{display:flex;align-items:flex-start}
+#big{max-width:none;display:block;margin:auto;cursor:zoom-out}#close{position:fixed;right:16px;top:14px}.keys{letter-spacing:.03em}
+[hidden]{display:none!important}footer{margin-top:20px}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;grid-template-columns:repeat(3,5px);gap:3px}.mark i{display:block;background:#445261;width:5px;height:5px;border-radius:1px}.mark i:nth-child(5),.mark i:nth-child(6){background:var(--mint)}
+@media(max-width:960px){.workspace{grid-template-columns:1fr}.canvas{min-height:0}#art{max-height:none}.tabs button{padding:8px 10px}.badge{display:none}header{gap:12px}.push{margin-left:0}main{padding:12px}.votes button{flex-grow:1}.card{padding:14px}#answer{padding:14px}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>九轴造型盲评</strong><span class="badge">SPINE  /  TURN REVIEW</span></div>
+<div class="row choices" id="cases"></div><button id="save">保存我的复核记录</button></header>
+<nav class="tabs" id="tabs" aria-label="视图"></nav>
+<div class="workspace">
+<section><div class="art"><div class="canvas"><img id="art" tabindex="0" role="button" alt="点击放大评审图"></div><div id="caption" class="caption"></div></div>
+<div class="row between gap"><button id="prev">上一组</button><span class="soft" id="position"></span><button id="next">下一组</button></div></section>
+<aside class="card"><div id="mode" class="soft"></div><h2>哪一边的转面更可信？</h2>
+<div class="soft">先看整头，再看局部。L 指画面左边的候选，R 指右边。请独立判断。</div>
+<div id="score"></div><div class="group"><label for="note"><strong>画面依据</strong></label><textarea id="note" placeholder="哪一帧、哪两处、怎样改变了观感"></textarea></div>
+<div class="row gap"><button class="primary" id="open">揭晓版本与 AI 判断</button><button id="reset">清空选择</button></div></aside>
+</div>
+<section id="answer" hidden></section>
+<footer class="line">点击拼图看原尺寸。图像与答案都在本文件中，复核意见只保存在当前页面，刷新前可下载记录。AI 的选择仅适用于本轮局部试验。</footer>
+</main><dialog id="mask"><img id="big" alt="原尺寸拼图"><button id="close">关闭 ×</button></dialog>
+<script>
+"use strict";
+const cases=/*__CASES__*/[];
+const $=s=>document.getElementById(s);
+const captions={
+ A:['整头','SOURCE 是原画，POSE GUIDE 是可用的同姿态参考。比较 L、R 的身份、转向、轮廓和遮挡。'],
+ B:['局部','看同一位置的放大图。留意转折、重叠和轮廓连接，允许两边都差。'],
+ C:['转动过程','比较同一帧号。看差异何时出现，经过中段与回原位时是否仍合理。'],
+ D:['分层','核对完整合成和独显画面。可见差异并不直接说明根因。'],
+ E:['保护项','比较起点、编辑帧和驱动定点。检查其他部位是否随之受损。'],
+ F:['换位复测','每行单独看左右。这里可能包含相同图片，可选相同或看不清。'],
+ G:['改形示意','原定点与改动假设。红线标示拟移动方向，青线标示保护位置。']
+};
+const scores=cases.map(()=>({whole:'',focus:'',a:'',b:'',note:'',revealed:false,seen:false}));
+const options={L:'L',R:'R','=':'相同',both_bad:'都差','?':'看不清'};
+let cur=0,tab='A';
+function node(tag,label,cls){const el=document.createElement(tag);if(label)el.textContent=label;if(cls)el.className=cls;return el}
+function button(label,fn,on){let b=node('button',label);b.onclick=fn;if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b}
+function drawNav(){
+ $('cases').replaceChildren();cases.forEach((c,i)=>{$('cases').append(button('第 '+(i+1)+' 组',()=>go(i),cur===i))});
+ $('tabs').replaceChildren();const c=cases[cur];
+ Object.entries(captions).forEach(([id,x])=>{if(!c.images[id]||(id==='G'&&!scores[cur].revealed))return;
+ const b=button(x[0],()=>{tab=id;drawNav()},tab===id);if(tab===id)b.className='on';$('tabs').append(b)});
+ $('art').src=c.images[tab];$('caption').textContent=captions[tab][1];$('mode').textContent=c.mode;
+ $('prev').disabled=cur===0;$('next').disabled=cur===cases.length-1;$('position').textContent=(cur+1)+' / '+cases.length+'    ·    '+(scores[cur].revealed?'已揭晓':(scores[cur].seen?'曾看过答案':'版本隐藏'));
+}
+
+
+function drawVotes(){
+ const own=scores[cur];
+ $('score').replaceChildren();
+ for(const [id,label] of [['whole','整头'],['focus','局部'],['a','复测第 1 行'],['b','复测第 2 行']]){
+  const g=node('div','','group'),bar=node('div','','votes');g.append(node('strong',label),bar);
+  for(const [code,name] of Object.entries(options)){
+   const b=button(name,()=>{own[id]=code;drawVotes();if(own.revealed)renderAnswer()},own[id]===code);
+   b.setAttribute('aria-label',label+' '+name);bar.append(b)
+  }
+  $('score').append(g)
+ }
+ $('note').value=own.note;$('open').textContent=own.revealed?'收起判断':'揭晓版本与 AI 判断'
+}
+function renderAnswer(){
+ const c=cases[cur],own=scores[cur],a=$('answer');a.replaceChildren();a.hidden=!own.revealed;
+ if(a.hidden)return;
+ a.append(node('h2',c.newSide+' 是试改版   ·   '+(c.keep?'保留本次局部修正':'退回本次修改'),c.keep?'decision':'caution'));
+ const line=(k,v)=>{let p=node('p');p.append(node('b',k),document.createTextNode(v));a.append(p)};
+ line('原先的判断',c.observed);line('实际试改',c.change);
+ const votes=x=>x.map(v=>options[v]||'未选').join('   /   ');
+ line('AI 选择',votes([c.vote.whole,c.vote.focus,...c.vote.repeat])+'    （整头 / 局部 / 复测两行）');
+ if(own.whole||own.focus||own.a||own.b)line('你的选择',votes([own.whole,own.focus,own.a,own.b]));
+ line('复测顺序',c.rep.map((v,i)=>'第 '+(i+1)+' 行为 '+(v[0]===v[1]?'相同图':'左右换位')).join('，'));
+ line('画面依据',c.vote.evidence);line('过程',c.vote.path);line('保护项',c.vote.preserved);line('仍有问题',c.vote.remaining);
+ if(c.reasons.length)line('退回理由',c.reasons.join('，'));
+ a.append(button('查看改形方向',()=>{tab='G';drawNav();$('tabs').scrollIntoView({block:'start'})}))
+}
+function go(i){cur=i;tab='A';drawNav();drawVotes();renderAnswer()}
+$('prev').onclick=()=>{if(cur>0)go(cur-1)};
+$('next').onclick=()=>{if(cur+1<cases.length)go(cur+1)};
+$('open').onclick=()=>{
+ const s=scores[cur];s.revealed=!s.revealed;if(s.revealed)s.seen=true;
+ if(tab==='G'&&!s.revealed)tab='A';
+ drawNav();drawVotes();renderAnswer();if(s.revealed)$('answer').scrollIntoView({block:'nearest'});
+};
+$('note').oninput=e=>{scores[cur].note=e.target.value};
+$('reset').onclick=()=>{const s=scores[cur];s.whole=s.focus=s.a=s.b='';s.revealed=false;go(cur)};
+$('art').onclick=()=>{$('big').src=cases[cur].images[tab];$('mask').showModal()};
+$('art').onkeydown=e=>{if(e.key==='Enter')$('art').click()};
+$('big').onclick=$('close').onclick=()=>$('mask').close();
+$('save').onclick=()=>{
+ const records=scores.map((s,i)=>({group:i+1,whole:s.whole,focus:s.focus,repeat:[s.a,s.b],note:s.note,revealed:s.revealed,previouslySeen:s.seen,
+     ...(s.revealed?{trial:cases[i].newSide,ai:cases[i].vote}: {})}));
+ const url=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
+ const a=node('a');a.href=url;a.download='九轴造型_复核记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),600);
+};
+go(0);
+</script></body></html>
